@@ -191,19 +191,32 @@ export const submitTravelForm = (formData, router) => async (dispatch) => {
   }
 };
 
-export const fetchAllOffer = (searchId) => async (dispatch, getState) => {
-  
-  
+// Fetch all offers and store the full offerRequest in Redux
+export const fetchAllOffer = (searchId, sort) => async (dispatch) => {
   try {
-    const res = await api.get(`${API_ENDPOINTS.FLIGHT.ALL_OFFER}${searchId}`);
-    
-    console.log("searchId", res?.data.offers);
-    dispatch(setFlightOffer(res?.data.offers));
+    dispatch(setLoading(true));
+
+    // Only append ?sort if sort is truthy
+    const url = sort
+      ? `${API_ENDPOINTS.FLIGHT.ALL_OFFER}${searchId}?sort=${sort}`
+      : `${API_ENDPOINTS.FLIGHT.ALL_OFFER}${searchId}`;
+
+    const res = await api.get(url);
+    const offerRequest = res?.data?.offerRequest;
+
+    if (offerRequest) {
+      dispatch(setFlightOffer(offerRequest));
+    }
+
   } catch (error) {
-    console.error("Airport fetch error:", error?.response?.data?.messages);
+    console.error("Fetch all offers error:", error?.response?.data?.error);
   } finally {
+    dispatch(setLoading(false));
   }
 };
+
+
+
 
 
 
